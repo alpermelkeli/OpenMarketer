@@ -137,6 +137,7 @@ export const ALLOWED_ROUTES: readonly AllowedRoute[] = [
   route("POST", "/v1/projects/{project_id}/analyses"),
   route("GET", "/v1/projects/{project_id}/analyses/{run_id}"),
   route("GET", "/v1/projects/{project_id}/researches", PAGED),
+  route("POST", "/v1/projects/{project_id}/researches"),
   route("GET", "/v1/projects/{project_id}/researches/{run_id}"),
   route("GET", "/v1/projects/{project_id}/researches/{run_id}/report"),
   route("DELETE", "/v1/projects/{project_id}/researches/{run_id}"),

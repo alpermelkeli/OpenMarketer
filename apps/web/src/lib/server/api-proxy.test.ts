@@ -360,8 +360,11 @@ describe("the routes of research", () => {
   const RESEARCHES = ["projects", PROJECT, "researches"];
   const RESEARCH = "0b0e6c6e-2222-4333-8444-555566667777";
 
-  it("forward the runs, the report of one and the deletion of one", () => {
+  it("forward the runs, starting one, the report of one and the deletion of one", () => {
     expect(allowedApiPath("GET", RESEARCHES)).toBe(
+      `/v1/projects/${PROJECT}/researches`,
+    );
+    expect(allowedApiPath("POST", RESEARCHES)).toBe(
       `/v1/projects/${PROJECT}/researches`,
     );
     expect(allowedApiPath("GET", [...RESEARCHES, RESEARCH])).toBe(
@@ -376,7 +379,7 @@ describe("the routes of research", () => {
   });
 
   it("do not include a wrong method, a run that is not an id, a path below one, or a filter", () => {
-    expect(() => allowedApiPath("POST", RESEARCHES)).toThrow();
+    expect(() => allowedApiPath("POST", [...RESEARCHES, RESEARCH])).toThrow();
     expect(() => allowedApiPath("DELETE", RESEARCHES)).toThrow();
     expect(() => allowedApiPath("DELETE", [...RESEARCHES, "latest"])).toThrow();
     expect(() =>

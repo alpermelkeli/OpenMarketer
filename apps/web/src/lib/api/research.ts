@@ -1,6 +1,6 @@
 "use client";
 
-/** Query hooks for research runs: the project's runs, one run, and the report of a finished one. */
+/** Query hooks for research runs: the project's runs, one run, the report of a finished one, starting and deleting a run. */
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -10,7 +10,7 @@ import type { ApiError } from "./api-error";
 import { api, dataOf, doneOf } from "./client";
 import { PAGE_SIZE, mergePages, nextCursor } from "./pages";
 import { queryKeys } from "./query-keys";
-import type { ResearchReport, ResearchRun, ResearchRunList } from "./types";
+import type { ResearchReport, ResearchRequest, ResearchRun, ResearchRunList } from "./types";
 
 const POLL_INTERVAL_MS = 2_000;
 
@@ -86,6 +86,24 @@ export function useResearchReport(projectId: string, runId: string, enabled: boo
     enabled,
     staleTime: Infinity,
     retry: false,
+  });
+}
+
+/** Start a run for the request. The run is held at once; the list is read again. */
+export function useStartResearch(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<ResearchRun, ApiError, ResearchRequest>({
+    mutationFn: async (body) =>
+      dataOf(
+        await api.POST("/v1/projects/{project_id}/researches", {
+          params: { path: { project_id: projectId } },
+          body,
+        }),
+      ),
+    onSuccess: (run) => {
+      queryClient.setQueryData(queryKeys.researchRun(projectId, run.id), run);
+      return queryClient.invalidateQueries({ queryKey: queryKeys.researches(projectId) });
+    },
   });
 }
 
