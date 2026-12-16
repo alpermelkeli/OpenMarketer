@@ -56,6 +56,40 @@ jobs:
       - run: uv run pyright
       - run: uv run pytest
 
+  worker-fluxd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: openmarketer
+          POSTGRES_PASSWORD: openmarketer
+          POSTGRES_DB: openmarketer
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U openmarketer"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Start Flux (Temporal-compatible server)
+        uses: flux-systems-dev/flux@main
+      - run: uv sync --locked
+      - run: uv run pytest apps/worker
+
   web:
     runs-on: ubuntu-latest
     defaults:
